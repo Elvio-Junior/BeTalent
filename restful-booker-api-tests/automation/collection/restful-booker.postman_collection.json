@@ -1,0 +1,158 @@
+{
+  "info": {
+    "name": "Restful Booker API - QA Automation",
+    "_postman_id": "12345-qa-restful-booker",
+    "description": "Collection com testes automatizados baseados nos test cases",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "https://restful-booker.herokuapp.com" },
+    { "key": "token", "value": "" },
+    { "key": "bookingid", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "TC01 - Auth válido",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{BASE_URL}}/auth",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"username\": \"admin\", \"password\": \"password123\" }"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('TC01 - Status 200', () => pm.response.to.have.status(200));",
+            "const json = pm.response.json();",
+            "pm.test('TC01 - Retorna token', () => pm.expect(json).to.have.property('token'));",
+            "pm.environment.set('token', json.token);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "TC02 - Auth inválido",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{BASE_URL}}/auth",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"username\": \"invalid\", \"password\": \"invalid\" }"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "const json = pm.response.json();",
+            "pm.test('TC02 - Retorna erro lógico', () => pm.expect(json.reason).to.exist);",
+            "pm.test('TC02 - BUG status 200', () => pm.expect(pm.response.code).to.eql(200));"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "TC03 - Criar reserva",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{BASE_URL}}/booking",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"firstname\": \"QA\", \"lastname\": \"Test\", \"totalprice\": 100, \"depositpaid\": true, \"bookingdates\": { \"checkin\": \"2024-01-01\", \"checkout\": \"2024-01-10\" }, \"additionalneeds\": \"Breakfast\" }"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('TC03 - Status válido', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+            "const json = pm.response.json();",
+            "pm.test('TC03 - Retorna bookingid', () => pm.expect(json).to.have.property('bookingid'));",
+            "pm.environment.set('bookingid', json.bookingid);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "TC05 - Buscar reserva",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/booking/{{bookingid}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('TC05 - Status 200', () => pm.response.to.have.status(200));",
+            "const json = pm.response.json();",
+            "pm.test('TC05 - Tem firstname', () => pm.expect(json).to.have.property('firstname'));"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "TC06 - Atualizar reserva",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Cookie", "value": "token={{token}}" }
+        ],
+        "url": "{{BASE_URL}}/booking/{{bookingid}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"firstname\": \"UpdatedName\", \"lastname\": \"Test\", \"totalprice\": 150, \"depositpaid\": true, \"bookingdates\": { \"checkin\": \"2024-01-01\", \"checkout\": \"2024-01-10\" }, \"additionalneeds\": \"Lunch\" }"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('TC06 - Status 200', () => pm.response.to.have.status(200));",
+            "const json = pm.response.json();",
+            "pm.test('TC06 - Nome atualizado', () => pm.expect(json.firstname).to.eql('UpdatedName'));"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "TC07 - Deletar reserva",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Cookie", "value": "token={{token}}" }
+        ],
+        "url": "{{BASE_URL}}/booking/{{bookingid}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('TC07 - Status válido', () => pm.expect(pm.response.code).to.be.oneOf([201,204]));"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "TC08 - Segurança sem token",
+      "request": {
+        "method": "DELETE",
+        "url": "{{BASE_URL}}/booking/{{bookingid}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('TC08 - Acesso negado', () => pm.expect(pm.response.code).to.be.oneOf([401,403]));"
+          ]
+        }
+      }]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "cypress-sauce-demo",
+  "version": "1.0.0",
+  "description": "Este projeto tem o objetivo de criar testes E2E da Plataforma de e-commerce Sauce Demo",
+  "license": "ISC",
+  "author": "Elvio Jardini Junior",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "cy-open:dev": "cross-env NODE_ENV=dev cypress open",
+    "cy-run:dev": "cross-env NODE_ENV=dev cypress run",
+    "cy:run:mocha": "cypress run --reporter mochawesome --reporter-options overwrite=false,html=false,json=true",
+    "cy:merge": "mochawesome-merge cypress/reports/.jsons/*.json > cypress/reports/merged.json",
+    "cy:report": "marge cypress/reports/merged.json --reportDir cypress/reports --inline",
+    
+    "cy:full-report": "npm run cy:run:mocha && npm run cy:merge && npm run cy:report"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "cypress": "^15.14.2",
+    "cypress-mochawesome-reporter": "^4.0.2",
+    "mochawesome": "^7.1.4",
+    "mochawesome-merge": "^5.1.1",
+    "mochawesome-report-generator": "^6.3.2"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}

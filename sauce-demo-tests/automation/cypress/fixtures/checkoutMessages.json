@@ -1,0 +1,7 @@
+{
+    "orderMessage": "Thank you for your order!",
+    "completeMessage": "Your order has been dispatched, and will arrive just as fast as the pony can get there!",
+    "firstNameRequired": "Error: First Name is required",
+    "lastNameRequired": "Error: Last Name is required",
+    "postalCodeRequired": "Error: Postal Code is required"
+}
